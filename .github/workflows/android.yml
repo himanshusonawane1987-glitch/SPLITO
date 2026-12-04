@@ -57,6 +57,30 @@ jobs:
           sed -i "s/versionCode .*/versionCode $GITHUB_RUN_NUMBER/" android/app/build.gradle
           grep -E "versionCode|versionName" android/app/build.gradle
 
+      - name: Add UPI queries to AndroidManifest
+        run: |
+          python3 - <<'EOF'
+          p = 'android/app/src/main/AndroidManifest.xml'
+          s = open(p).read()
+          queries = '''<queries>
+            <package android:name="com.google.android.apps.nbu.paisa.user" />
+            <package android:name="com.phonepe.app" />
+            <package android:name="net.one97.paytm" />
+            <package android:name="in.amazon.mShop.android.shopping" />
+            <package android:name="in.org.npci.upiapp" />
+            <package android:name="com.whatsapp" />
+            <intent>
+              <action android:name="android.intent.action.VIEW" />
+              <data android:scheme="upi" />
+            </intent>
+          </queries>
+          '''
+          if '<queries>' not in s:
+              s = s.replace('<application', queries + '  <application', 1)
+          open(p, 'w').write(s)
+          EOF
+          grep -A9 '<queries>' android/app/src/main/AndroidManifest.xml
+
       - name: Restore Android res images
         run: |
           base64 -d android-res-bundle.txt | tar -xzf - -C android/app/src/main/res
