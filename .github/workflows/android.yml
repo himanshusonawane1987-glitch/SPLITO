@@ -81,9 +81,12 @@ jobs:
           '''
           if '<queries>' not in s:
               s = s.replace('<application', queries + '  <application', 1)
+          if 'REQUEST_INSTALL_PACKAGES' not in s:
+              s = s.replace('<application', '  <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />\n  <application', 1)
           open(p, 'w').write(s)
           EOF
           grep -A9 '<queries>' android/app/src/main/AndroidManifest.xml
+          grep 'REQUEST_INSTALL_PACKAGES' android/app/src/main/AndroidManifest.xml
 
       - name: Restore Android res images
         run: |
