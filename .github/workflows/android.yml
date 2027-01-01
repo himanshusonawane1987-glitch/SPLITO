@@ -3,7 +3,7 @@ name: Build SPLITO debug APK
 on:
   push:
     branches: [main]
-    paths: [source.zip]
+    paths: [source.zip, splito-source-v46.zip, .github/workflows/android.yml]
   workflow_dispatch:
 
 jobs:
@@ -17,6 +17,7 @@ jobs:
 
       - name: Unzip project source
         run: |
+          cp splito-source-v46.zip source.zip
           unzip -o source.zip
           ls package.json src/App.tsx capacitor.config.ts android-res-bundle.txt
 
